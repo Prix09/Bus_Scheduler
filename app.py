@@ -219,20 +219,47 @@ with tab_station:
         st.markdown(f'<div class="station-card-title">{station.name} (Chargers: {station.chargers})</div>', unsafe_allow_html=True)
         sessions = station_sessions[station.id]
         
-        if not sessions:
-            st.info("No buses charged at this station in the selected scenario.")
-        else:
-            station_rows = []
-            for order, s in enumerate(sessions, 1):
-                station_rows.append({
-                    "Order": f"{order}st" if order == 1 else f"{order}nd" if order == 2 else f"{order}rd" if order == 3 else f"{order}th",
-                    "Bus ID": s["Bus ID"],
-                    "Operator": s["Operator"],
-                    "Arrival Time": minutes_to_time_str(s["Arrival Time"], base_time),
-                    "Charge Start Time": minutes_to_time_str(s["Charge Start"], base_time),
-                    "Charge End Time": minutes_to_time_str(s["Charge End"], base_time),
-                    "Wait Time (min)": s["Wait Time (min)"]
-                })
+        # Split sessions by direction
+        bk_sessions = [s for s in sessions if "BK" in s["Bus ID"]]
+        kb_sessions = [s for s in sessions if "KB" in s["Bus ID"]]
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("**Bengaluru ➔ Kochi (BK) Queue**")
+            if not bk_sessions:
+                st.info("No BK buses charged here.")
+                st.dataframe(pd.DataFrame(columns=["Order", "Bus ID", "Operator", "Arrival Time", "Charge Start Time", "Charge End Time", "Wait Time (min)"]), use_container_width=True, hide_index=True)
+            else:
+                bk_rows = []
+                for order, s in enumerate(bk_sessions, 1):
+                    bk_rows.append({
+                        "Order": f"{order}st" if order == 1 else f"{order}nd" if order == 2 else f"{order}rd" if order == 3 else f"{order}th",
+                        "Bus ID": s["Bus ID"],
+                        "Operator": s["Operator"],
+                        "Arrival Time": minutes_to_time_str(s["Arrival Time"], base_time),
+                        "Charge Start Time": minutes_to_time_str(s["Charge Start"], base_time),
+                        "Charge End Time": minutes_to_time_str(s["Charge End"], base_time),
+                        "Wait Time (min)": s["Wait Time (min)"]
+                    })
+                st.dataframe(pd.DataFrame(bk_rows), use_container_width=True, hide_index=True)
                 
-            df_station = pd.DataFrame(station_rows)
-            st.dataframe(df_station, use_container_width=True, hide_index=True)
+        with col2:
+            st.markdown("**Kochi ➔ Bengaluru (KB) Queue**")
+            if not kb_sessions:
+                st.info("No KB buses charged here.")
+                st.dataframe(pd.DataFrame(columns=["Order", "Bus ID", "Operator", "Arrival Time", "Charge Start Time", "Charge End Time", "Wait Time (min)"]), use_container_width=True, hide_index=True)
+            else:
+                kb_rows = []
+                for order, s in enumerate(kb_sessions, 1):
+                    kb_rows.append({
+                        "Order": f"{order}st" if order == 1 else f"{order}nd" if order == 2 else f"{order}rd" if order == 3 else f"{order}th",
+                        "Bus ID": s["Bus ID"],
+                        "Operator": s["Operator"],
+                        "Arrival Time": minutes_to_time_str(s["Arrival Time"], base_time),
+                        "Charge Start Time": minutes_to_time_str(s["Charge Start"], base_time),
+                        "Charge End Time": minutes_to_time_str(s["Charge End"], base_time),
+                        "Wait Time (min)": s["Wait Time (min)"]
+                    })
+                st.dataframe(pd.DataFrame(kb_rows), use_container_width=True, hide_index=True)
+
